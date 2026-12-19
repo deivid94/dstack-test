@@ -93,3 +93,10 @@ test("resposta do POST também traz Access-Control-Allow-Origin", async () => {
 
   expect(response.headers.get("access-control-allow-origin")).toBe(SITE_ORIGIN);
 });
+
+test("corpo acima do limite do express.json() → 400 DADOS_INVALIDOS, não 500", async () => {
+  const response = await postReservation(JSON.stringify({ ...VALID_BODY, nome: "A".repeat(200_000) }));
+
+  expect(response.status).toBe(400);
+  expect(response.body.code).toBe("DADOS_INVALIDOS");
+});

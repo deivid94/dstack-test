@@ -33,6 +33,11 @@ export function createMemoryRepository(): MemoryRepository {
     return Promise.resolve(created);
   }
 
-  const memoryRepository = { saved, findTakenTables, insertReservation };
+  async function hasReservationForCpf(date: string, cpf: string): Promise<boolean> {
+    const hasReservation = saved.some((existing) => existing.date === date && existing.cpf === cpf);
+    return Promise.resolve(hasReservation);
+  }
+
+  const memoryRepository = { saved, findTakenTables, insertReservation, hasReservationForCpf };
   return memoryRepository;
 }

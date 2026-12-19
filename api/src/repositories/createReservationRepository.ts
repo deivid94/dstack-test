@@ -9,6 +9,7 @@ export type InsertOutcome =
 export interface ReservationRepository {
   findTakenTables(date: string): Promise<number[]>;
   insertReservation(reservation: NewReservation): Promise<InsertOutcome>;
+  hasReservationForCpf(date: string, cpf: string): Promise<boolean>;
 }
 
 interface ReservationRow { id: number; nome: string; cpf: string; dia: string; mesa: number }
@@ -37,13 +38,19 @@ function findConflictOutcome(error: unknown): InsertOutcome | undefined {
   return conflictOutcome;
 }
 
-export function createReservationRepository(pool: Pool): ReservationRepository {
-  async function findTakenTables(date: string): Promise<number[]> {
-    const takenRows = await pool.query<{ mesa: number }>("select mesa from reservas where data = $1 order by mesa", [date]);
-    const takenTables = takenRows.rows.map((row) => row.mesa);
-    return takenTables;
-  }
+async function selectTakenTables(pool: Pool, date: string): Promise<number[]> {
+  const takenRows = await pool.query<{ mesa: number }>("select mesa from reservas where data = $1 order by mesa", [date]);
+  const takenTables = takenRows.rows.map((row) => row.mesa);
+  return takenTables;
+}
 
+async function selectCpfReservation(pool: Pool, date: string, cpf: string): Promise<boolean> {
+  const cpfRows = await pool.query("select 1 from reservas where data = $1 and cpf = $2", [date, cpf]);
+  const hasReservation = cpfRows.rowCount !== null && cpfRows.rowCount > 0;
+  return hasReservation;
+}
+
+export function createReservationRepository(pool: Pool): ReservationRepository {
   async function insertReservation(reservation: NewReservation): Promise<InsertOutcome> {
     const values = [reservation.name, reservation.cpf, reservation.date, reservation.table];
     try {
@@ -63,6 +70,10 @@ export function createReservationRepository(pool: Pool): ReservationRepository {
     }
   }
 
-  const reservationRepository = { findTakenTables, insertReservation };
+  const reservationRepository = {
+    findTakenTables: async (date: string) => selectTakenTables(pool, date),
+    insertReservation,
+    hasReservationForCpf: async (date: string, cpf: string) => selectCpfReservation(pool, date, cpf),
+  };
   return reservationRepository;
 }
