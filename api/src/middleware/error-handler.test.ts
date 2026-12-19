@@ -69,7 +69,7 @@ test("ZodError → 400 DADOS_INVALIDOS", () => {
 });
 
 test("JSON malformado → 400 DADOS_INVALIDOS", () => {
-  const parseError = Object.assign(new SyntaxError("Unexpected token"), { type: "entity.parse.failed", status: 400 });
+  const parseError = Object.assign(new SyntaxError("Unexpected token"), { type: "entity.parse.failed", status: 400, expose: true });
 
   const response = runErrorHandler(parseError);
 

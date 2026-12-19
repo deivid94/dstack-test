@@ -36,5 +36,9 @@ export async function createReservation(
       throw new DomainError("CPF_JA_RESERVADO", "Este CPF já tem uma reserva nesta data.");
     }
   }
+  // Sem mesa livre: quem já tem reserva na data (lotada ou clique duplo na última mesa) precisa ouvir isso, não "sem mesa".
+  if (await repository.hasReservationForCpf(request.date, cpf)) {
+    throw new DomainError("CPF_JA_RESERVADO", "Este CPF já tem uma reserva nesta data.");
+  }
   throw new DomainError("SEM_MESA_DISPONIVEL", "Não há mesas livres nesta data.");
 }

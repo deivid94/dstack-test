@@ -41,15 +41,15 @@ rota → middleware → controller → service → repository → banco
 | `api/src/services/isValidCpf.ts` | Confere tamanho, sequência repetida e dígitos verificadores | `normalizeCpf` | `parseReservationBody` |
 | `api/src/services/isCalendarDate.ts` | Confere `YYYY-MM-DD` e se a data existe no calendário | — | `parseReservationBody` |
 | `api/src/services/getTodayInSaoPaulo.ts` | Data de hoje (`YYYY-MM-DD`) no fuso `America/Sao_Paulo` | `Intl.DateTimeFormat` | `server.ts` |
-| `api/src/db/createPool.ts` | Cria o pool de conexões do `pg` | `pg` | `server.ts` testes |
+| `api/src/db/createPool.ts` | Cria o pool do `pg` com listener de `error` (banco reiniciando não derruba a API) | `pg` | `server.ts` testes |
 | `api/src/db/applyMigrations.ts` | Executa os `.sql` de `db/migrations/` em ordem | `pg` | `server.ts` `setupTestDatabase` |
 | `api/src/db/readTestDatabaseUrl.ts` | URL do banco de testes (`TEST_DATABASE_URL` ou padrão) | — | `setupTestDatabase`, testes de integração |
 | `api/src/db/setupTestDatabase.ts` | `globalSetup` do Vitest: aplica as migrations no banco de testes | `createPool`, `applyMigrations` | Vitest |
-| `api/src/repositories/createReservationRepository.ts` | `findTakenTables` e `insertReservation`; traduz violação de UNIQUE em `table_taken`/`cpf_taken` | `pg` (pool) | `createReservation` |
+| `api/src/repositories/createReservationRepository.ts` | `findTakenTables`, `insertReservation` e `hasReservationForCpf`; traduz violação de UNIQUE em `table_taken`/`cpf_taken` | `pg` (pool) | `createReservation` |
 | `api/src/errors/domainError.ts` | `DomainError` com `code` de negócio | — | `createReservation`, `mapKnownError` |
 | `api/src/services/listFreeTables.ts` | Mesas de 1 a `totalTables` sem as ocupadas, em ordem | — | `createReservation` |
-| `api/src/services/createReservation.ts` | Regra: data não no passado, primeira mesa livre, tenta a próxima na corrida, CPF repetido vira erro | `listFreeTables`, `normalizeCpf`, repository | `createPostReservation` |
-| `api/src/middleware/mapKnownError.ts` | Traduz `DomainError`, `ZodError` e JSON malformado em status + `{ code, message }` | `DomainError`, `zod` | `errorHandler` |
+| `api/src/services/createReservation.ts` | Regra: data não no passado, primeira mesa livre, tenta a próxima na corrida, CPF repetido vira erro (também em data lotada) | `listFreeTables`, `normalizeCpf`, repository | `createPostReservation` |
+| `api/src/middleware/mapKnownError.ts` | Traduz `DomainError`, `ZodError` e erros 4xx do `express.json()` (JSON malformado, corpo grande, charset) em status + `{ code, message }` | `DomainError`, `zod` | `errorHandler` |
 | `api/src/middleware/error-handler.ts` | Único lugar que responde a erros: conhecidos via `mapKnownError`, resto 500 com `errorId` | `mapKnownError` | app registrado por último |
 | `api/src/controllers/parseReservationBody.ts` | Valida o corpo com `zod` (`nome`, `cpf`, `"data"`) e devolve `ReservationRequest` | `isValidCpf`, `isCalendarDate` | `createPostReservation` |
 | `api/src/config/readEnvironment.ts` | Lê e valida `PORT`, `DATABASE_URL`, `TOTAL_MESAS`, `CORS_ORIGIN` | — | `server.ts` |

@@ -77,6 +77,7 @@ test("corrida: findTakenTables diz livre, mas insert da mesa 1 dรก table_taken โ
   const repository = createMemoryRepository();
   const racingRepository: ReservationRepository = {
     findTakenTables: async () => Promise.resolve([]),
+    hasReservationForCpf: async (date, cpf) => repository.hasReservationForCpf(date, cpf),
     insertReservation: async (reservation) => {
       if (reservation.table === 1) {
         await repository.insertReservation({ ...reservation, cpf: BRUNO_CPF });
