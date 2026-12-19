@@ -31,24 +31,26 @@ rota → middleware → controller → service → repository → banco
 - **Duas pastas na raiz:** a API fica em `api/` (as pastas das camadas ficam em `api/src/...`) e o front fica em `web/` (React + Vite). Motivo: o mesmo projeto tem API e front.
 - **Camada `db`** (`api/src/db`): só a conexão com o PostgreSQL (`pg`). O `repository` é o único que a importa.
 - **Front (`web/`):** `componente → função de chamada HTTP (fetch) → API`. O front nunca importa código de `api/`, só fala por HTTP (o lint trava).
+- **Montagem (`api/src/app.ts`, `api/src/server.ts`):** ficam fora das camadas e podem importar todas. `server.ts` cria pool → repository → dependências; `app.ts` liga middleware, rota e controller.
+- **`api/src/errors` e `api/src/config`:** pastas de apoio sem camada. `DomainError` é usado pelo service e pelo middleware de erros.
 
 ## Mapa de arquivos
 | Arquivo | Papel | Chama | É chamado por |
 |---|---|---|---|
 | `api/src/services/normalizeCpf.ts` | Deixa só os dígitos do CPF | — | `isValidCpf` |
-| `api/src/services/isValidCpf.ts` | Confere tamanho, sequência repetida e dígitos verificadores | `normalizeCpf` | (Tarefa 6: validação do corpo) |
-| `api/src/services/isCalendarDate.ts` | Confere `YYYY-MM-DD` e se a data existe no calendário | — | (Tarefa 6: validação do corpo) |
-| `api/src/services/getTodayInSaoPaulo.ts` | Data de hoje (`YYYY-MM-DD`) no fuso `America/Sao_Paulo` | `Intl.DateTimeFormat` | (Tarefa 6: `server.ts`) |
-| `api/src/db/createPool.ts` | Cria o pool de conexões do `pg` | `pg` | `server.ts` (Tarefa 6), testes |
-| `api/src/db/applyMigrations.ts` | Executa os `.sql` de `db/migrations/` em ordem | `pg` | `server.ts` (Tarefa 6), `setupTestDatabase` |
+| `api/src/services/isValidCpf.ts` | Confere tamanho, sequência repetida e dígitos verificadores | `normalizeCpf` | `parseReservationBody` |
+| `api/src/services/isCalendarDate.ts` | Confere `YYYY-MM-DD` e se a data existe no calendário | — | `parseReservationBody` |
+| `api/src/services/getTodayInSaoPaulo.ts` | Data de hoje (`YYYY-MM-DD`) no fuso `America/Sao_Paulo` | `Intl.DateTimeFormat` | `server.ts` |
+| `api/src/db/createPool.ts` | Cria o pool de conexões do `pg` | `pg` | `server.ts` testes |
+| `api/src/db/applyMigrations.ts` | Executa os `.sql` de `db/migrations/` em ordem | `pg` | `server.ts` `setupTestDatabase` |
 | `api/src/db/readTestDatabaseUrl.ts` | URL do banco de testes (`TEST_DATABASE_URL` ou padrão) | — | `setupTestDatabase`, testes de integração |
 | `api/src/db/setupTestDatabase.ts` | `globalSetup` do Vitest: aplica as migrations no banco de testes | `createPool`, `applyMigrations` | Vitest |
-| `api/src/repositories/createReservationRepository.ts` | `findTakenTables` e `insertReservation`; traduz violação de UNIQUE em `table_taken`/`cpf_taken` | `pg` (pool) | `createReservation` (Tarefa 4) |
-| `api/src/errors/domainError.ts` | `DomainError` com `code` de negócio | — | `createReservation`, `errorHandler` (Tarefa 5) |
+| `api/src/repositories/createReservationRepository.ts` | `findTakenTables` e `insertReservation`; traduz violação de UNIQUE em `table_taken`/`cpf_taken` | `pg` (pool) | `createReservation` |
+| `api/src/errors/domainError.ts` | `DomainError` com `code` de negócio | — | `createReservation`, `mapKnownError` |
 | `api/src/services/listFreeTables.ts` | Mesas de 1 a `totalTables` sem as ocupadas, em ordem | — | `createReservation` |
-| `api/src/services/createReservation.ts` | Regra: data não no passado, primeira mesa livre, tenta a próxima na corrida, CPF repetido vira erro | `listFreeTables`, `normalizeCpf`, repository | controller (Tarefa 6) |
+| `api/src/services/createReservation.ts` | Regra: data não no passado, primeira mesa livre, tenta a próxima na corrida, CPF repetido vira erro | `listFreeTables`, `normalizeCpf`, repository | `createPostReservation` |
 | `api/src/middleware/mapKnownError.ts` | Traduz `DomainError`, `ZodError` e JSON malformado em status + `{ code, message }` | `DomainError`, `zod` | `errorHandler` |
-| `api/src/middleware/error-handler.ts` | Único lugar que responde a erros: conhecidos via `mapKnownError`, resto 500 com `errorId` | `mapKnownError` | app (Tarefa 6), registrado por último |
+| `api/src/middleware/error-handler.ts` | Único lugar que responde a erros: conhecidos via `mapKnownError`, resto 500 com `errorId` | `mapKnownError` | app registrado por último |
 | `api/src/controllers/parseReservationBody.ts` | Valida o corpo com `zod` (`nome`, `cpf`, `"data"`) e devolve `ReservationRequest` | `isValidCpf`, `isCalendarDate` | `createPostReservation` |
 | `api/src/config/readEnvironment.ts` | Lê e valida `PORT`, `DATABASE_URL`, `TOTAL_MESAS`, `CORS_ORIGIN` | — | `server.ts` |
 | `api/src/controllers/createPostReservation.ts` | Handler de `POST /reservas`: valida o corpo, chama o service, responde `201 { id, mesa, data }` | `parseReservationBody`, `createReservation` | `app.ts` (via rota) |
@@ -62,6 +64,7 @@ rota → middleware → controller → service → repository → banco
 | `web/src/formatCpfMask.ts` | Máscara progressiva `000.000.000-00` | — | `ReservationForm` |
 | `web/src/requestReservation.ts` | `POST ${VITE_API_URL}/reservas`; nunca lança, devolve `{ success, ... }` | `fetch`, `describeReservationError` | `ReservationForm` |
 | `web/src/describeReservationError.ts` | Código da API → mensagem em português | — | `requestReservation` |
+| `e2e/reservation.spec.ts` | E2E: preencher a tela → "Mesa N reservada"; CPF repetido → erro em português | tela + API reais | Playwright (`webServer` sobe API na 3100 e front na 5174) |
 
 ## Decisões importantes
 - 2026-12-19: PostgreSQL com `UNIQUE (data, mesa)` e `UNIQUE (data, cpf)`. Motivo: o banco garante que não haja reserva duplicada, mesmo com pedidos ao mesmo tempo.
