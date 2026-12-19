@@ -4,7 +4,7 @@
 > Mantenha este arquivo curto: regras em texto dependem do julgamento do agente e podem ser ignoradas.
 
 ## Antes de dizer "pronto"
-- Rode `npm run check` e só avance com tudo verde.
+- Rode `npm run db:up` (sobe o PostgreSQL no Docker) e depois `npm run check`. Só avance com tudo verde.
 - Se o lint reclamar, **refatore o código**. Nunca desative a regra nem relaxe o limite.
 - Consulte o Context7 para qualquer biblioteca antes de escrever código com ela.
 
