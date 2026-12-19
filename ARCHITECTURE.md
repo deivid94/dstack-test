@@ -51,6 +51,12 @@ rota → middleware → controller → service → repository → banco
 | `api/src/middleware/error-handler.ts` | Único lugar que responde a erros: conhecidos via `mapKnownError`, resto 500 com `errorId` | `mapKnownError` | app (Tarefa 6), registrado por último |
 | `api/src/controllers/parseReservationBody.ts` | Valida o corpo com `zod` (`nome`, `cpf`, `"data"`) e devolve `ReservationRequest` | `isValidCpf`, `isCalendarDate` | `createPostReservation` |
 | `api/src/config/readEnvironment.ts` | Lê e valida `PORT`, `DATABASE_URL`, `TOTAL_MESAS`, `CORS_ORIGIN` | — | `server.ts` |
+| `api/src/controllers/createPostReservation.ts` | Handler de `POST /reservas`: valida o corpo, chama o service, responde `201 { id, mesa, data }` | `parseReservationBody`, `createReservation` | `app.ts` (via rota) |
+| `api/src/routes/createReservationRoutes.ts` | Liga `POST /reservas` ao handler | — | `app.ts` |
+| `api/src/middleware/createAllowSiteOrigin.ts` | CORS mínimo para `CORS_ORIGIN`; `OPTIONS` → 204 | — | `app.ts` |
+| `api/src/app.ts` | Monta o Express: CORS → `express.json()` → rotas → `errorHandler` | middleware, rota, controller | `server.ts`, `app.test.ts` |
+| `api/src/server.ts` | Entrada (`npm run api:dev`): ambiente, migrations, pool, repository, `listen` | `readEnvironment`, `db`, repository, `getTodayInSaoPaulo`, `createApp` | Node |
+| `api/src/testing/createMemoryRepository.ts` | Só para testes: repository em memória com as duas unicidades | — | testes do service e do app |
 
 ## Decisões importantes
 - 2026-12-19: PostgreSQL com `UNIQUE (data, mesa)` e `UNIQUE (data, cpf)`. Motivo: o banco garante que não haja reserva duplicada, mesmo com pedidos ao mesmo tempo.
