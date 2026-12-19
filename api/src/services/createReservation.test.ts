@@ -1,38 +1,14 @@
 import { expect, test } from "vitest";
 import { DomainError } from "../errors/domainError.ts";
-import type {
-  InsertOutcome,
-  NewReservation,
-  ReservationRepository,
-} from "../repositories/createReservationRepository.ts";
+import type { ReservationRepository } from "../repositories/createReservationRepository.ts";
+import { createMemoryRepository, type MemoryRepository } from "../testing/createMemoryRepository.ts";
 import { createReservation } from "./createReservation.ts";
 
 const TODAY = "2026-12-19";
 const ANA = { name: "Ana Silva", cpf: "12345678909", date: "2026-12-24" };
 const BRUNO_CPF = "52998224725";
 
-// Repository falso em memória que respeita UNIQUE (data, mesa) e UNIQUE (data, cpf).
-function createMemoryRepository(): ReservationRepository & { saved: NewReservation[] } {
-  const saved: NewReservation[] = [];
-  async function findTakenTables(date: string): Promise<number[]> {
-    const takenTables = saved.filter((reservation) => reservation.date === date).map((reservation) => reservation.table);
-    return Promise.resolve(takenTables.sort((first, second) => first - second));
-  }
-  async function insertReservation(reservation: NewReservation): Promise<InsertOutcome> {
-    const sameDate = saved.filter((existing) => existing.date === reservation.date);
-    if (sameDate.some((existing) => existing.table === reservation.table)) {
-      return Promise.resolve({ kind: "table_taken" });
-    }
-    if (sameDate.some((existing) => existing.cpf === reservation.cpf)) {
-      return Promise.resolve({ kind: "cpf_taken" });
-    }
-    saved.push(reservation);
-    return Promise.resolve({ kind: "created", reservation: { id: saved.length, ...reservation } });
-  }
-  return { saved, findTakenTables, insertReservation };
-}
-
-function occupyTables(repository: ReturnType<typeof createMemoryRepository>, tables: number[]): void {
+function occupyTables(repository: MemoryRepository, tables: number[]): void {
   for (const table of tables) {
     repository.saved.push({ name: "Outra pessoa", cpf: `cpf-${String(table)}`, date: ANA.date, table });
   }

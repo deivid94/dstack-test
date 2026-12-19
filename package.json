@@ -7,7 +7,8 @@
   },
   "scripts": {
     "check": "eslint . && tsc --noEmit && tsc --noEmit -p web && vitest run && playwright test",
-    "db:up": "docker compose up -d --wait"
+    "db:up": "docker compose up -d --wait",
+    "api:dev": "node --env-file-if-exists=.env api/src/server.ts"
   },
   "keywords": [],
   "author": "",
