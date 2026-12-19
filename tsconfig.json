@@ -1,0 +1,28 @@
+{
+  // Kit base: regras de TIPOS (o que o compilador trava). Base: `tsc --init` do TypeScript 5.9.
+  // Se o projeto roda no navegador com bundler (Vite), troque "module" para "esnext" e
+  // "moduleResolution" para "bundler". Se for Node puro, mantenha "nodenext".
+  "compilerOptions": {
+    "module": "nodenext",
+    "target": "esnext",
+    "types": ["node"],
+    "jsx": "react-jsx",
+    "sourceMap": true,
+
+    // 🔒 Rigor máximo
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "noUncheckedSideEffectImports": true,
+    "moduleDetection": "force",
+    "skipLibCheck": true
+  },
+  "include": ["api/src", "e2e"]
+}

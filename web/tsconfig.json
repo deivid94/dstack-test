@@ -1,0 +1,10 @@
+{
+  // Front (Vite): herda o rigor do kit, mas resolve módulos como bundler.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": []
+  },
+  "include": ["src"]
+}
