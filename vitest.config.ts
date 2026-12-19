@@ -4,5 +4,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     exclude: ["**/node_modules/**", "e2e/**"],
+    globalSetup: ["api/src/db/setupTestDatabase.ts"],
+    // Os testes de integração dividem o mesmo banco: um arquivo por vez.
+    fileParallelism: false,
   },
 });

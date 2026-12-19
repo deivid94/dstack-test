@@ -39,6 +39,11 @@ rota → middleware → controller → service → repository → banco
 | `api/src/services/isValidCpf.ts` | Confere tamanho, sequência repetida e dígitos verificadores | `normalizeCpf` | (Tarefa 6: validação do corpo) |
 | `api/src/services/isCalendarDate.ts` | Confere `YYYY-MM-DD` e se a data existe no calendário | — | (Tarefa 6: validação do corpo) |
 | `api/src/services/getTodayInSaoPaulo.ts` | Data de hoje (`YYYY-MM-DD`) no fuso `America/Sao_Paulo` | `Intl.DateTimeFormat` | (Tarefa 6: `server.ts`) |
+| `api/src/db/createPool.ts` | Cria o pool de conexões do `pg` | `pg` | `server.ts` (Tarefa 6), testes |
+| `api/src/db/applyMigrations.ts` | Executa os `.sql` de `db/migrations/` em ordem | `pg` | `server.ts` (Tarefa 6), `setupTestDatabase` |
+| `api/src/db/readTestDatabaseUrl.ts` | URL do banco de testes (`TEST_DATABASE_URL` ou padrão) | — | `setupTestDatabase`, testes de integração |
+| `api/src/db/setupTestDatabase.ts` | `globalSetup` do Vitest: aplica as migrations no banco de testes | `createPool`, `applyMigrations` | Vitest |
+| `api/src/repositories/createReservationRepository.ts` | `findTakenTables` e `insertReservation`; traduz violação de UNIQUE em `table_taken`/`cpf_taken` | `pg` (pool) | `createReservation` (Tarefa 4) |
 
 ## Decisões importantes
 - 2026-12-19: PostgreSQL com `UNIQUE (data, mesa)` e `UNIQUE (data, cpf)`. Motivo: o banco garante que não haja reserva duplicada, mesmo com pedidos ao mesmo tempo.
