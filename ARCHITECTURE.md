@@ -44,6 +44,9 @@ rota → middleware → controller → service → repository → banco
 | `api/src/db/readTestDatabaseUrl.ts` | URL do banco de testes (`TEST_DATABASE_URL` ou padrão) | — | `setupTestDatabase`, testes de integração |
 | `api/src/db/setupTestDatabase.ts` | `globalSetup` do Vitest: aplica as migrations no banco de testes | `createPool`, `applyMigrations` | Vitest |
 | `api/src/repositories/createReservationRepository.ts` | `findTakenTables` e `insertReservation`; traduz violação de UNIQUE em `table_taken`/`cpf_taken` | `pg` (pool) | `createReservation` (Tarefa 4) |
+| `api/src/errors/domainError.ts` | `DomainError` com `code` de negócio | — | `createReservation`, `errorHandler` (Tarefa 5) |
+| `api/src/services/listFreeTables.ts` | Mesas de 1 a `totalTables` sem as ocupadas, em ordem | — | `createReservation` |
+| `api/src/services/createReservation.ts` | Regra: data não no passado, primeira mesa livre, tenta a próxima na corrida, CPF repetido vira erro | `listFreeTables`, `normalizeCpf`, repository | controller (Tarefa 6) |
 
 ## Decisões importantes
 - 2026-12-19: PostgreSQL com `UNIQUE (data, mesa)` e `UNIQUE (data, cpf)`. Motivo: o banco garante que não haja reserva duplicada, mesmo com pedidos ao mesmo tempo.
