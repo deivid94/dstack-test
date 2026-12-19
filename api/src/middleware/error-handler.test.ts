@@ -23,8 +23,8 @@ function runErrorHandler(error: unknown): CapturedResponse {
     },
   };
   const request = { method: "POST", originalUrl: "/reservas" };
-  const next = vi.fn();
-  errorHandler(error, request as Request, response as unknown as Response, next as NextFunction);
+  const nextMiddleware = vi.fn();
+  errorHandler(error, request as unknown as Request, response as unknown as Response, nextMiddleware as NextFunction);
   return captured;
 }
 

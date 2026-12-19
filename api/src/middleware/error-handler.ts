@@ -7,6 +7,7 @@
 // Express 5 repassa erros de funções async para cá automaticamente. No Express 4, chame next(error).
 import { randomUUID } from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
+import { mapKnownError } from "./mapKnownError.ts";
 
 function toError(error: unknown): Error {
   if (error instanceof Error) {
@@ -29,6 +30,12 @@ export function errorHandler(
   response: Response,
   next: NextFunction,
 ): void {
+  const knownError = mapKnownError(error);
+  if (knownError && !response.headersSent) {
+    response.status(knownError.status).json(knownError.body);
+    return;
+  }
+
   const appError = toError(error);
 
   // Se a resposta já começou a ser enviada, o Express precisa fechar a conexão.
@@ -47,5 +54,3 @@ export function errorHandler(
 
   response.status(500).json({ message: "Erro interno do servidor", errorId });
 }
-
-// Próximo passo (quando a API tiver erros de domínio): mapear 400/401/404 aqui, em um só lugar.

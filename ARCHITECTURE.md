@@ -47,6 +47,8 @@ rota → middleware → controller → service → repository → banco
 | `api/src/errors/domainError.ts` | `DomainError` com `code` de negócio | — | `createReservation`, `errorHandler` (Tarefa 5) |
 | `api/src/services/listFreeTables.ts` | Mesas de 1 a `totalTables` sem as ocupadas, em ordem | — | `createReservation` |
 | `api/src/services/createReservation.ts` | Regra: data não no passado, primeira mesa livre, tenta a próxima na corrida, CPF repetido vira erro | `listFreeTables`, `normalizeCpf`, repository | controller (Tarefa 6) |
+| `api/src/middleware/mapKnownError.ts` | Traduz `DomainError`, `ZodError` e JSON malformado em status + `{ code, message }` | `DomainError`, `zod` | `errorHandler` |
+| `api/src/middleware/error-handler.ts` | Único lugar que responde a erros: conhecidos via `mapKnownError`, resto 500 com `errorId` | `mapKnownError` | app (Tarefa 6), registrado por último |
 
 ## Decisões importantes
 - 2026-12-19: PostgreSQL com `UNIQUE (data, mesa)` e `UNIQUE (data, cpf)`. Motivo: o banco garante que não haja reserva duplicada, mesmo com pedidos ao mesmo tempo.
