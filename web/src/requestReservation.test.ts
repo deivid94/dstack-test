@@ -14,12 +14,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("201 → { ok: true, table, date } e envia o corpo da API", async () => {
+test("201 → { success: true, table, date } e envia o corpo da API", async () => {
   const fakeFetch = stubFetchResponse(201, { id: 7, mesa: 3, "data": "2026-12-24" });
 
   const outcome = await requestReservation(FORM, API_URL);
 
-  expect(outcome).toEqual({ ok: true, table: 3, date: "2026-12-24" });
+  expect(outcome).toEqual({ success: true, table: 3, date: "2026-12-24" });
   const [url, init] = fakeFetch.mock.calls[0] as [string, RequestInit];
   expect(url).toBe("http://localhost:3000/reservas");
   expect(init.method).toBe("POST");
@@ -31,7 +31,7 @@ test("409 → mensagem do código", async () => {
 
   const outcome = await requestReservation(FORM, API_URL);
 
-  expect(outcome).toEqual({ ok: false, message: "Este CPF já tem uma reserva nesta data." });
+  expect(outcome).toEqual({ success: false, message: "Este CPF já tem uma reserva nesta data." });
 });
 
 test("fetch rejeita (rede fora) → mensagem genérica, sem lançar", async () => {
@@ -39,7 +39,7 @@ test("fetch rejeita (rede fora) → mensagem genérica, sem lançar", async () =
 
   const outcome = await requestReservation(FORM, API_URL);
 
-  expect(outcome).toEqual({ ok: false, message: "Não foi possível reservar agora. Tente novamente." });
+  expect(outcome).toEqual({ success: false, message: "Não foi possível reservar agora. Tente novamente." });
 });
 
 test("500 sem corpo JSON → mensagem genérica", async () => {
@@ -47,5 +47,5 @@ test("500 sem corpo JSON → mensagem genérica", async () => {
 
   const outcome = await requestReservation(FORM, API_URL);
 
-  expect(outcome).toEqual({ ok: false, message: "Não foi possível reservar agora. Tente novamente." });
+  expect(outcome).toEqual({ success: false, message: "Não foi possível reservar agora. Tente novamente." });
 });
