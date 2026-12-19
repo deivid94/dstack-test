@@ -60,3 +60,11 @@ test("corrida: duas inserções da mesma mesa ao mesmo tempo → uma created, um
   const outcomeKinds = outcomes.map((outcome) => outcome.kind).sort();
   expect(outcomeKinds).toEqual(["created", "table_taken"]);
 });
+
+test("hasReservationForCpf: true só para o CPF que já reservou na data", async () => {
+  await repository.insertReservation(ANA);
+
+  expect(await repository.hasReservationForCpf("2026-12-24", ANA.cpf)).toBe(true);
+  expect(await repository.hasReservationForCpf("2026-12-25", ANA.cpf)).toBe(false);
+  expect(await repository.hasReservationForCpf("2026-12-24", BRUNO.cpf)).toBe(false);
+});

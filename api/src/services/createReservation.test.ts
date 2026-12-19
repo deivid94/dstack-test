@@ -96,3 +96,11 @@ test("respeita totalTables: com totalTables 2 e mesas 1 e 2 ocupadas → SEM_MES
 
   await expectDomainError(createReservation(ANA, buildDependencies(repository, 2)), "SEM_MESA_DISPONIVEL");
 });
+
+test("data lotada e o CPF já tem uma das mesas → CPF_JA_RESERVADO, não SEM_MESA_DISPONIVEL", async () => {
+  const repository = createMemoryRepository();
+  occupyTables(repository, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  await createReservation(ANA, buildDependencies(repository));
+
+  await expectDomainError(createReservation({ ...ANA, cpf: "123.456.789-09" }, buildDependencies(repository)), "CPF_JA_RESERVADO");
+});
