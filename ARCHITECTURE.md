@@ -57,6 +57,11 @@ rota → middleware → controller → service → repository → banco
 | `api/src/app.ts` | Monta o Express: CORS → `express.json()` → rotas → `errorHandler` | middleware, rota, controller | `server.ts`, `app.test.ts` |
 | `api/src/server.ts` | Entrada (`npm run api:dev`): ambiente, migrations, pool, repository, `listen` | `readEnvironment`, `db`, repository, `getTodayInSaoPaulo`, `createApp` | Node |
 | `api/src/testing/createMemoryRepository.ts` | Só para testes: repository em memória com as duas unicidades | — | testes do service e do app |
+| `web/src/main.tsx` | Entrada do front: monta `ReservationForm` | `ReservationForm` | `web/index.html` |
+| `web/src/ReservationForm.tsx` | Tela: nome, CPF com máscara, data (mín. hoje em SP), botão, mensagem `role="status"` | `formatCpfMask`, `requestReservation` | `main.tsx` |
+| `web/src/formatCpfMask.ts` | Máscara progressiva `000.000.000-00` | — | `ReservationForm` |
+| `web/src/requestReservation.ts` | `POST ${VITE_API_URL}/reservas`; nunca lança, devolve `{ success, ... }` | `fetch`, `describeReservationError` | `ReservationForm` |
+| `web/src/describeReservationError.ts` | Código da API → mensagem em português | — | `requestReservation` |
 
 ## Decisões importantes
 - 2026-12-19: PostgreSQL com `UNIQUE (data, mesa)` e `UNIQUE (data, cpf)`. Motivo: o banco garante que não haja reserva duplicada, mesmo com pedidos ao mesmo tempo.
