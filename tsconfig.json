@@ -22,7 +22,11 @@
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
-    "skipLibCheck": true
+    "skipLibCheck": true,
+
+    // Node 26 roda .ts direto (type stripping): imports com extensão .ts e só sintaxe apagável.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true
   },
   "include": ["api/src", "e2e"]
 }

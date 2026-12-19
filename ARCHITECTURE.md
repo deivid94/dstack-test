@@ -35,7 +35,9 @@ rota → middleware → controller → service → repository → banco
 ## Mapa de arquivos
 | Arquivo | Papel | Chama | É chamado por |
 |---|---|---|---|
-| (preencher) | | | |
+| `api/src/services/normalizeCpf.ts` | Deixa só os dígitos do CPF | — | `isValidCpf` |
+| `api/src/services/isValidCpf.ts` | Confere tamanho, sequência repetida e dígitos verificadores | `normalizeCpf` | (Tarefa 6: validação do corpo) |
+| `api/src/services/isCalendarDate.ts` | Confere `YYYY-MM-DD` e se a data existe no calendário | — | (Tarefa 6: validação do corpo) |
 
 ## Decisões importantes
 - 2026-12-19: PostgreSQL com `UNIQUE (data, mesa)` e `UNIQUE (data, cpf)`. Motivo: o banco garante que não haja reserva duplicada, mesmo com pedidos ao mesmo tempo.
